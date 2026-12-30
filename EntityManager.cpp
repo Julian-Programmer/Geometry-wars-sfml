@@ -2,10 +2,8 @@
 
 std::shared_ptr<Entity> EntityManager::addEntity(const std::string& tag)
 {
-    auto e = std::shared_ptr<Entity>(new Entity(total_entities, tag));
+    auto e = std::make_shared<Entity>(Entity(total_entities, tag));
     total_entities += 1;
-    // entities.push_back(e);
-    // entityMap[tag].push_back(e);
     toAdd.push_back(e);
     return e;
 }
@@ -28,7 +26,7 @@ void EntityManager::update()
         entityMap[en->get_tag()].push_back(en);
     }
     toAdd.clear();
-    
+
     EntityVec entities_alive;
     for (auto& e : entities)
     {
