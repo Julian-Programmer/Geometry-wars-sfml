@@ -17,6 +17,7 @@ private:
     void spawnBullet(Vec2 mouse);
     void sMovement();
     void sUserInput();
+    void sLifeSpan();
 public:
     Game();
     void run();

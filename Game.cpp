@@ -46,6 +46,7 @@ void Game::run()
         sUserInput();
         manager.update();
         sMovement();
+        sLifeSpan();
         sRender();
     }
 }
@@ -80,6 +81,7 @@ void Game::spawnBullet(Vec2 mouse)
     e->cTransform = std::make_shared<CTransform>(player->cTransform->pos, bullet_velocity, 0.0);
     e->cShape = std::make_shared<CShape>(10.0, 32, sf::Color(255, 255, 255), sf::Color(255, 255, 255), 1);
     e->cInput = std::make_shared<CInput>();
+    e->cLifeSpan = std::make_shared<CLifeSpan>(60);
 }
 
 void Game::sMovement()
@@ -126,4 +128,19 @@ void Game::sUserInput()
     player->cInput->down = sf::Keyboard::isKeyPressed(sf::Keyboard::Key::S);
     player->cInput->right = sf::Keyboard::isKeyPressed(sf::Keyboard::Key::D);
     player->cInput->left = sf::Keyboard::isKeyPressed(sf::Keyboard::Key::A);
+}
+
+void Game::sLifeSpan()
+{
+    for (auto& e : manager.getEntities())
+    {
+        if (e->cLifeSpan)
+        {
+            e->cLifeSpan->remaining -= 1;
+            if (e->cLifeSpan->remaining <= 0)
+            {
+                e->destroy();
+            }
+        }
+    }
 }
