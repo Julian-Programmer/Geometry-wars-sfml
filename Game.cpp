@@ -4,6 +4,7 @@ Game::Game()
     : window(sf::VideoMode({1280, 720}), "Geometry Wars")
 {
     window.setFramerateLimit(60);
+    spawnPlayer();
 }
 
 void Game::run()
@@ -25,6 +26,19 @@ void Game::run()
 void Game::sRender()
 {
     window.clear();
+    for (auto& e : manager.getEntities())
+    {
+        e->cTransform->angle += 0.5;
+        e->cShape->circle.setPosition({e->cTransform->pos.x, e->cTransform->pos.y});
+        e->cShape->circle.setRotation(sf::degrees(e->cTransform->angle));
+        window.draw(e->cShape->circle);
+    }
     window.display();
 }
 
+void Game::spawnPlayer()
+{
+    auto e = manager.addEntity("player");
+    e->cTransform = std::make_shared<CTransform>(Vec2(1280/2, 720/2), Vec2(0, 0), 0.0);
+    e->cShape = std::make_shared<CShape>(75.0, 4, sf::Color(60, 60, 255), sf::Color(255, 255, 255), 5);
+}

@@ -11,6 +11,7 @@ private:
     sf::RenderWindow window;
     EntityManager manager;
     void sRender();
+    void spawnPlayer();
 public:
     Game();
     void run();
