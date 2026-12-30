@@ -12,6 +12,7 @@ private:
     EntityManager manager;
     void sRender();
     void spawnPlayer();
+    void sMovement();
 public:
     Game();
     void run();
