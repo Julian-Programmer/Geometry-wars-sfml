@@ -11,11 +11,12 @@ private:
     sf::RenderWindow window;
     sf::Music music;
     EntityManager manager;
+    std::shared_ptr<Entity> player;
     void sRender();
     void spawnPlayer();
+    void spawnBullet(Vec2 mouse);
     void sMovement();
     void sUserInput();
-    std::shared_ptr<Entity> player;
 public:
     Game();
     void run();

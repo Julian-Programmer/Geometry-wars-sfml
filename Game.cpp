@@ -1,5 +1,6 @@
 #include "Game.h"
 #include <algorithm>
+#include <iostream>
 
 Game::Game()
     : window(sf::VideoMode({1280, 720}), "Geometry Wars")
@@ -30,6 +31,15 @@ void Game::run()
                 {
                     window.close();
                 }
+
+            }
+
+            else if (const auto* mouseButtonPressed = event->getIf<sf::Event::MouseButtonPressed>())
+            {
+                if (mouseButtonPressed->button == sf::Mouse::Button::Left)
+                {
+                    spawnBullet(Vec2(mouseButtonPressed->position.x, mouseButtonPressed->position.y));
+                }
             }
 
         }
@@ -59,6 +69,17 @@ void Game::spawnPlayer()
     e->cShape = std::make_shared<CShape>(75.0, 4, sf::Color(60, 60, 255), sf::Color(255, 255, 255), 5);
     e->cInput = std::make_shared<CInput>();
     player = e;
+}
+
+void Game::spawnBullet(Vec2 mouse)
+{
+    Vec2 bullet_velocity = mouse - player->cTransform->pos;
+    bullet_velocity.normalize();
+    bullet_velocity *= 15;
+    auto e = manager.addEntity("bullet");
+    e->cTransform = std::make_shared<CTransform>(player->cTransform->pos, bullet_velocity, 0.0);
+    e->cShape = std::make_shared<CShape>(10.0, 32, sf::Color(255, 255, 255), sf::Color(255, 255, 255), 1);
+    e->cInput = std::make_shared<CInput>();
 }
 
 void Game::sMovement()
@@ -92,10 +113,11 @@ void Game::sMovement()
     {
         e->cTransform->angle += 0.5;
         e->cTransform->pos += e->cTransform->velocity;
-        e->cTransform->pos.x = std::clamp(e->cTransform->pos.x, player->cShape->circle.getRadius(), 1205.f);
-        e->cTransform->pos.y = std::clamp(e->cTransform->pos.y, player->cShape->circle.getRadius(), 645.f);
-        
+       
     }
+    player->cTransform->pos.x = std::clamp(player->cTransform->pos.x, player->cShape->circle.getRadius(), 1205.f);
+    player->cTransform->pos.y = std::clamp(player->cTransform->pos.y, player->cShape->circle.getRadius(), 645.f);
+        
 }
 
 void Game::sUserInput()
