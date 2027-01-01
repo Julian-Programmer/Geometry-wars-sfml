@@ -189,6 +189,16 @@ void Game::sCollision()
             }
         }
     }
+
+    for (auto& e : manager.getEntities("enemy"))
+    {
+        if (e->cTransform->pos.dist(player->cTransform->pos) <= e->cCollision->radius + player->cCollision->radius)
+        {
+            e->destroy();
+            player->destroy();
+            spawnPlayer();
+        }
+    }
 }
 
 void Game::sUserInput()
