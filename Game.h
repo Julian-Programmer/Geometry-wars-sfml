@@ -20,6 +20,7 @@ private:
     void sEnemySpawner(int& timer);
     int randInt(int min, int max);
     void sMovement();
+    void sCollision();
     void sUserInput();
     void sLifeSpan();
 public:

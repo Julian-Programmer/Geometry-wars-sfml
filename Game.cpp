@@ -51,6 +51,7 @@ void Game::run()
         sMovement();
         sLifeSpan();
         sEnemySpawner(enemy_timer);
+        sCollision();
         sRender();
     }
 }
@@ -172,6 +173,22 @@ void Game::sMovement()
     player->cTransform->pos.x = std::clamp(player->cTransform->pos.x, player->cShape->circle.getRadius(), 1230.f);
     player->cTransform->pos.y = std::clamp(player->cTransform->pos.y, player->cShape->circle.getRadius(), 670.f);
         
+}
+
+void Game::sCollision()
+{
+    for (auto& b : manager.getEntities("bullet"))
+    {
+        for (auto& e : manager.getEntities("enemy"))
+        {
+            if (b->cTransform->pos.dist(e->cTransform->pos) <= b->cCollision->radius + e->cCollision->radius)
+            {
+                b->destroy();
+                e->destroy();
+                break;
+            }
+        }
+    }
 }
 
 void Game::sUserInput()
