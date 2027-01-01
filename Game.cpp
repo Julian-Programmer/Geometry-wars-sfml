@@ -3,6 +3,7 @@
 #include <iostream>
 #include <cstdlib>
 #include <ctime>
+#include <cmath>
 
 Game::Game()
     : window(sf::VideoMode({1280, 720}), "Geometry Wars")
@@ -86,7 +87,6 @@ void Game::spawnBullet(Vec2 mouse)
     auto e = manager.addEntity("bullet");
     e->cTransform = std::make_shared<CTransform>(player->cTransform->pos, bullet_velocity, 0.0);
     e->cShape = std::make_shared<CShape>(10.0, 32, sf::Color(255, 255, 255), sf::Color(255, 255, 255), 1);
-    e->cInput = std::make_shared<CInput>();
     e->cLifeSpan = std::make_shared<CLifeSpan>(60);
     e->cCollision = std::make_shared<CCollision>(10);
 }
@@ -109,6 +109,25 @@ void Game::spawnEnemy()
     e->cShape = std::make_shared<CShape>(30.0, vertices, sf::Color(color_r, color_g, color_b), sf::Color(255, 255, 255), 2);
     e->cCollision = std::make_shared<CCollision>(30);
 
+}
+
+void Game::spawnFragments(const Entity& enemy)
+{
+    for (auto f = 0; f < enemy.cShape->circle.getPointCount(); f++)
+    {
+        auto e = manager.addEntity("miniEnemy");
+        const float PI = 3.14159265f;
+        float angle = (f*2*PI) / enemy.cShape->circle.getPointCount();
+        float vel_x = cos(angle);
+        float vel_y = sin(angle);
+        Vec2 vel = Vec2(vel_x, vel_y);
+        vel *= 5;
+        e->cTransform = std::make_shared<CTransform>(enemy.cTransform->pos, vel, enemy.cTransform->angle);
+        e->cShape = std::make_shared<CShape>(enemy.cCollision->radius / 2, enemy.cShape->circle.getPointCount(),
+        enemy.cShape->circle.getFillColor(), enemy.cShape->circle.getOutlineColor(), enemy.cShape->circle.getOutlineThickness() / 2);
+        e->cLifeSpan = std::make_shared<CLifeSpan>(30);
+        e->cCollision = std::make_shared<CCollision>(enemy.cCollision->radius / 2);
+    }
 }
 
 void Game::sEnemySpawner(int& timer)
@@ -181,10 +200,11 @@ void Game::sCollision()
     {
         for (auto& e : manager.getEntities("enemy"))
         {
-            if (b->cTransform->pos.dist(e->cTransform->pos) <= b->cCollision->radius + e->cCollision->radius)
+            if ((b->cTransform->pos.dist(e->cTransform->pos) <= b->cCollision->radius + e->cCollision->radius) && e->isAlive())
             {
                 b->destroy();
                 e->destroy();
+                spawnFragments(*e);
                 break;
             }
         }
@@ -192,7 +212,7 @@ void Game::sCollision()
 
     for (auto& e : manager.getEntities("enemy"))
     {
-        if (e->cTransform->pos.dist(player->cTransform->pos) <= e->cCollision->radius + player->cCollision->radius)
+        if ((e->cTransform->pos.dist(player->cTransform->pos) <= e->cCollision->radius + player->cCollision->radius) && e->isAlive())
         {
             e->destroy();
             player->destroy();

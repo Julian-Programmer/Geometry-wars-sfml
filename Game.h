@@ -16,6 +16,7 @@ private:
     void spawnPlayer();
     void spawnBullet(Vec2 mouse);
     void spawnEnemy();
+    void spawnFragments(const Entity& enemy);
     int enemy_timer = 0;
     void sEnemySpawner(int& timer);
     int randInt(int min, int max);
