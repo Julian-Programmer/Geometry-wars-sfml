@@ -15,6 +15,10 @@ private:
     void sRender();
     void spawnPlayer();
     void spawnBullet(Vec2 mouse);
+    void spawnEnemy();
+    int enemy_timer = 0;
+    void sEnemySpawner(int& timer);
+    int randInt(int min, int max);
     void sMovement();
     void sUserInput();
     void sLifeSpan();

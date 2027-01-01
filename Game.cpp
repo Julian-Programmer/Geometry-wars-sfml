@@ -1,16 +1,19 @@
 #include "Game.h"
 #include <algorithm>
 #include <iostream>
+#include <cstdlib>
+#include <ctime>
 
 Game::Game()
     : window(sf::VideoMode({1280, 720}), "Geometry Wars")
 {
     window.setFramerateLimit(60);
-    if (music.openFromFile("Game_music.mp3"))
-    {
-        music.play();
-    }
-    music.setLooping(true);
+    // if (music.openFromFile("Game_music.mp3"))
+    // {
+    //     music.play();
+    // }
+    // music.setLooping(true);
+    srand(static_cast<unsigned int>(time(nullptr)));
     spawnPlayer();
 }
 
@@ -47,6 +50,7 @@ void Game::run()
         manager.update();
         sMovement();
         sLifeSpan();
+        sEnemySpawner(enemy_timer);
         sRender();
     }
 }
@@ -67,8 +71,9 @@ void Game::spawnPlayer()
 {
     auto e = manager.addEntity("player");
     e->cTransform = std::make_shared<CTransform>(Vec2(1280/2, 720/2), Vec2(0, 0), 0.0);
-    e->cShape = std::make_shared<CShape>(75.0, 4, sf::Color(60, 60, 255), sf::Color(255, 255, 255), 5);
+    e->cShape = std::make_shared<CShape>(50.0, 4, sf::Color(60, 60, 255), sf::Color(255, 255, 255), 5);
     e->cInput = std::make_shared<CInput>();
+    e->cCollision = std::make_shared<CCollision>(50);
     player = e;
 }
 
@@ -82,8 +87,43 @@ void Game::spawnBullet(Vec2 mouse)
     e->cShape = std::make_shared<CShape>(10.0, 32, sf::Color(255, 255, 255), sf::Color(255, 255, 255), 1);
     e->cInput = std::make_shared<CInput>();
     e->cLifeSpan = std::make_shared<CLifeSpan>(60);
+    e->cCollision = std::make_shared<CCollision>(10);
 }
 
+void Game::spawnEnemy()
+{
+    auto e = manager.addEntity("enemy");
+    int max_x = 1250;
+    int max_y = 690;
+    int min_xy = 30;
+    float pos_x = randInt(min_xy, max_x);
+    float pos_y = randInt(min_xy, max_y);
+    float vel_x = randInt(-3, 3);
+    float vel_y = randInt(-3, 3);
+    float color_r = randInt(0, 255);
+    float color_g = randInt(0, 255);
+    float color_b = randInt(0, 255);
+    int vertices = randInt(3, 6);
+    e->cTransform = std::make_shared<CTransform>(Vec2(pos_x, pos_y), Vec2(vel_x, vel_y), 0.0);
+    e->cShape = std::make_shared<CShape>(30.0, vertices, sf::Color(color_r, color_g, color_b), sf::Color(255, 255, 255), 2);
+    e->cCollision = std::make_shared<CCollision>(30);
+
+}
+
+void Game::sEnemySpawner(int& timer)
+{
+    timer += 1;
+    if (timer >= 60)
+    {
+        spawnEnemy();
+        timer = 0;
+    }
+}
+
+int Game::randInt(int min, int max)
+{
+    return std::rand() % (max - min + 1) + min;
+}
 void Game::sMovement()
 {
     player->cTransform->velocity = Vec2(0, 0);
@@ -115,10 +155,22 @@ void Game::sMovement()
     {
         e->cTransform->angle += 0.5;
         e->cTransform->pos += e->cTransform->velocity;
-       
     }
-    player->cTransform->pos.x = std::clamp(player->cTransform->pos.x, player->cShape->circle.getRadius(), 1205.f);
-    player->cTransform->pos.y = std::clamp(player->cTransform->pos.y, player->cShape->circle.getRadius(), 645.f);
+
+    for (auto& e : manager.getEntities("enemy"))
+    {
+        if (e->cTransform->pos.x < 30 || e->cTransform->pos.x > 1250)
+        {
+            e->cTransform->velocity.x *= -1;
+        }
+        
+        if (e->cTransform->pos.y <= 30 || e->cTransform->pos.y >= 690)
+        {
+            e->cTransform->velocity.y *= -1;
+        }
+    }
+    player->cTransform->pos.x = std::clamp(player->cTransform->pos.x, player->cShape->circle.getRadius(), 1230.f);
+    player->cTransform->pos.y = std::clamp(player->cTransform->pos.y, player->cShape->circle.getRadius(), 670.f);
         
 }
 
