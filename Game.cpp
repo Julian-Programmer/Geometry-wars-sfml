@@ -64,6 +64,16 @@ void Game::sRender()
     {
         e->cShape->circle.setPosition({e->cTransform->pos.x, e->cTransform->pos.y});
         e->cShape->circle.setRotation(sf::degrees(e->cTransform->angle));
+        if (e->cLifeSpan)
+        {
+            const float ratio = float(e->cLifeSpan->remaining) / float(e->cLifeSpan->total);
+            auto fillColor = e->cShape->circle.getFillColor();
+            auto outlineColor = e->cShape->circle.getOutlineColor();
+            outlineColor.a = 255 * ratio;
+            fillColor.a = 255 * ratio;
+            e->cShape->circle.setFillColor(fillColor);
+            e->cShape->circle.setOutlineColor(outlineColor);
+        }
         window.draw(e->cShape->circle);
     }
     window.display();
@@ -173,7 +183,7 @@ void Game::sMovement()
 
     for (auto& e : manager.getEntities())
     {
-        e->cTransform->angle += 0.5;
+        e->cTransform->angle += 2.0;
         e->cTransform->pos += e->cTransform->velocity;
     }
 
